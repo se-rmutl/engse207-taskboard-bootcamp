@@ -1,7 +1,8 @@
-# ENGSE207 Task Board · Bootcamp (SEC 3)
+# ENGSE207 ระบบเบิกอะไหล่ · Bootcamp (SEC 3)
 
 repo กลางของ **ENGSE207 สถาปัตยกรรมซอฟต์แวร์ SEC 3** (เรียนเสาร์–อาทิตย์ 6 วัน ภาค 2/2569)
-ระบบจัดการงานของทีมเล็ก ๆ ที่ **โตทีละสถาปัตยกรรม** เพื่อให้เห็นว่าแต่ละแบบแก้ปัญหาอะไร และสร้างปัญหาใหม่อะไร
+**ระบบเบิกอะไหล่ของฝ่ายซ่อมบำรุง** (ระบบจำลอง ข้อมูลสมมติ) ช่างสร้างใบเบิก หัวหน้ากะอนุมัติ สโตร์จ่ายของและตัดยอดคลัง
+ระบบนี้ **โตทีละสถาปัตยกรรม** เพื่อให้เห็นว่าแต่ละแบบแก้ปัญหาอะไร และสร้างปัญหาใหม่อะไร
 
 repo นี้เก็บ **starter ของแต่ละวันเรียน หนึ่ง branch ต่อหนึ่งวัน** หน้านี้ (`main`) เป็นแผนที่ ไม่มีโค้ดระบบ
 เลือก branch ของวันที่ต้องการจากตารางด้านล่าง README ของ branch นั้นบอกว่าเปลี่ยนอะไรจากวันก่อน ทำอะไรในห้อง และวิธีลองบนเครื่อง
@@ -16,7 +17,7 @@ repo นี้เก็บ **starter ของแต่ละวันเรี�
 | วันที่ 2 | [`d2`](https://github.com/se-rmutl/engse207-taskboard-bootcamp/tree/d2) | Layered + Modular Monolith | app + db | ทีมลงมือเอง | ✅ |
 | วันที่ 3 | `d3` | Client–Server / N-Tier (web + api + db) | web + api + db | ทีมลงมือเอง | เช้าวันที่ 3 |
 | วันที่ 4 | `d4` | N-Tier บน Cloud | web + api + db | ผู้สอนสาธิต | หลังสาธิต |
-| วันที่ 5 | `d5-split` · `d5-event` | แยกบริการ · Event-Driven | + activity · + broker | ผู้สอนสาธิต | หลังสาธิต |
+| วันที่ 5 | `d5-split` · `d5-event` | แยกบริการคลัง · Event-Driven | + inventory · + broker | ผู้สอนสาธิต | หลังสาธิต |
 | วันที่ 6 | `d6` | ชุดวัดก่อน–หลังปรับหนึ่งจุด | – | ผู้สอนสาธิต | หลังสาธิต |
 
 วันที่ 1–3 ทีมรับโค้ดเข้า repo ทีม · วันที่ 4–6 ทุกคนทายผลก่อน แล้วดูผู้สอนสาธิต ไม่ต้องรับเข้า repo ทีม (clone ไปลองเองได้)
@@ -26,7 +27,7 @@ repo นี้เก็บ **starter ของแต่ละวันเรี�
 
 repo ทีม (private) สร้างจาก [engse207-hana-2569-team-template](https://github.com/se-rmutl/engse207-hana-2569-team-template) · พิมพ์ที่โฟลเดอร์ราก repo ทีม (Windows ใช้ Ubuntu/WSL 2 · macOS ใช้ Terminal)
 
-**วันที่ 1** · Task Board v1 ไว้ที่ราก repo ทีม (P01)
+**วันที่ 1** · ระบบ v1 ไว้ที่ราก repo ทีม (P01)
 
 ```bash
 curl -fsSL https://github.com/se-rmutl/engse207-taskboard-bootcamp/archive/refs/tags/v1-monolith.tar.gz \
@@ -64,9 +65,9 @@ docker compose up -d --build     # วิธีรันและแผนที
 
 | tag | ตรงกับ |
 |---|---|
-| `v1-monolith` | `d1` (โค้ดเดียวกับ Task Board v1 ของ SEC 1–2) |
+| `v1-monolith` | `d1` วันแจก (ระบบตรวจ P01 เทียบไฟล์กับ tag นี้) |
 
-ประวัติการเปลี่ยนอยู่ใน [CHANGES.md](CHANGES.md) · ต้นแบบของ repo นี้คือ [engse207-taskboard](https://github.com/se-rmutl/engse207-taskboard) ของ SEC 1–2 แยกกันดูแล
+ประวัติการเปลี่ยนอยู่ใน [CHANGES.md](CHANGES.md) · โครงโค้ดตั้งต้นจาก Task Board ใน [engse207-taskboard](https://github.com/se-rmutl/engse207-taskboard) ของ SEC 1–2 แล้วเปลี่ยนเรื่องเป็นงานเบิกอะไหล่ แยกกันดูแล
 
 ## สำหรับผู้สอน
 

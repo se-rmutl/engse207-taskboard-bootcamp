@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Task Board · รับโค้ดรุ่นใหม่เข้า repo ทีม (ENGSE207 SEC 3)
+# ระบบเบิกอะไหล่ · รับโค้ดรุ่นใหม่เข้า repo ทีม (ENGSE207 SEC 3)
 # ---------------------------------------------------------------------
 # รันที่โฟลเดอร์ราก repo ทีม:
 #   B=https://raw.githubusercontent.com/se-rmutl/engse207-taskboard-bootcamp/main/tools/take.sh
@@ -63,7 +63,7 @@ MOVED=0
 if [ -f app/server.js ] && [ -f docker-compose.yml ] && [ ! -e v1-monolith ] && [ "$FOLDER" != "v1-monolith" ]; then
   say "ย้ายโค้ด v1 ที่รากเข้า v1-monolith/ (ประวัติ commit ไม่หาย ดูได้ด้วย git log --follow)"
   mkdir v1-monolith
-  for f in docker-compose.yml .env.example RUN.md app db; do
+  for f in docker-compose.yml .env.example RUN.md .taskboard app db; do
     [ -e "$f" ] || continue
     if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then git mv "$f" v1-monolith/; else mv "$f" v1-monolith/; fi
   done
