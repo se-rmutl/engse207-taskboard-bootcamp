@@ -1,84 +1,80 @@
-# ENGSE207 Task Board · repo กลางของรายวิชา
+# ENGSE207 Task Board · Bootcamp (SEC 3)
 
-ระบบจัดการงานของทีมผู้ให้บริการซอฟต์แวร์ขนาดเล็ก ใช้ระบบเดียวตลอดภาคเรียน 2/2569 ของรายวิชา ENGSE207 สถาปัตยกรรมซอฟต์แวร์
-ระบบจะ **โตจากเล็กไปใหญ่** ทีละสถาปัตยกรรม เพื่อให้เห็นว่าแต่ละแบบแก้ปัญหาอะไร และสร้างปัญหาใหม่อะไร
+repo กลางของ **ENGSE207 สถาปัตยกรรมซอฟต์แวร์ SEC 3** (เรียนเสาร์–อาทิตย์ 6 วัน ภาค 2/2569)
+ระบบจัดการงานของทีมเล็ก ๆ ที่ **โตทีละสถาปัตยกรรม** เพื่อให้เห็นว่าแต่ละแบบแก้ปัญหาอะไร และสร้างปัญหาใหม่อะไร
 
-repo นี้เก็บ **starter ของแต่ละครั้งเรียน** และสิ่งที่ผู้สอนสาธิตในห้อง **หนึ่ง branch ต่อหนึ่งครั้ง**
-หน้านี้ (`main`) เป็นแผนที่ ไม่มีโค้ดระบบ · เลือก branch ของครั้งที่ต้องการจากเมนู branch ด้านบน หรือจากตารางด้านล่าง
-เมื่อเปลี่ยน branch แล้ว README ของ branch นั้นบอกว่าครั้งนั้นเปลี่ยนอะไรจากครั้งก่อน ทำอะไรในห้อง และวิธีลองบนเครื่อง
+repo นี้เก็บ **starter ของแต่ละวันเรียน หนึ่ง branch ต่อหนึ่งวัน** หน้านี้ (`main`) เป็นแผนที่ ไม่มีโค้ดระบบ
+เลือก branch ของวันที่ต้องการจากตารางด้านล่าง README ของ branch นั้นบอกว่าเปลี่ยนอะไรจากวันก่อน ทำอะไรในห้อง และวิธีลองบนเครื่อง
 
-เว็บรายวิชา: https://se-rmutl.github.io/engse207/
+หน้าวิชา SEC 3: https://se-rmutl.github.io/engse207-hana-2569/
 
-## branch ของแต่ละครั้ง
+## branch ของแต่ละวัน
 
-| ครั้ง | branch | สถาปัตยกรรม | container | เปิดใช้ |
-|---|---|---|---|---|
-| T02 | [`t02`](https://github.com/se-rmutl/engse207-taskboard/tree/t02) | Monolith: Express ตัวเดียวทำทุกอย่าง | app + db | ✅ |
-| T03 | [`t03`](https://github.com/se-rmutl/engse207-taskboard/tree/t03) | Monolith ต่อจาก T02 (รวมผลแก้กฎชื่องาน) | app + db | ✅ |
-| T04 | `t04` | Layered + Modular Monolith | app + db | เช้าวันเรียน T04 |
-| T05–T06 | `t05` `t06` | Client–Server / N-Tier (React + API + DB) | web + api + db | เช้าวันเรียน T05 |
-| T07 | `t07` | N-Tier ต่อจาก T06 | web + api + db | เช้าวันเรียน T07 |
-| T08 | `t08` | N-Tier บน Cloud (Railway) | web + api + db | เช้าวันเรียน T08 |
-| T09 | `t09` | ทางเลือกข้อมูล PostgreSQL / MongoDB | + mongo | เช้าวันเรียน T09 |
-| T10 | `t10` | แยกบริการแรก | + activity | เช้าวันเรียน T10 |
-| T11 | `t11` | Event-Driven | + broker | เช้าวันเรียน T11 |
+| วัน | branch | สถาปัตยกรรม | container | ใครทำ | เปิดใช้ |
+|---|---|---|---|---|---|
+| วันที่ 1 | [`d1`](https://github.com/se-rmutl/engse207-taskboard-bootcamp/tree/d1) | Monolith: Express ตัวเดียวทำทุกอย่าง | app + db | ทีมลงมือเอง | ✅ |
+| วันที่ 2 | [`d2`](https://github.com/se-rmutl/engse207-taskboard-bootcamp/tree/d2) | Layered + Modular Monolith | app + db | ทีมลงมือเอง | ✅ |
+| วันที่ 3 | `d3` | Client–Server / N-Tier (web + api + db) | web + api + db | ทีมลงมือเอง | เช้าวันที่ 3 |
+| วันที่ 4 | `d4` | N-Tier บน Cloud | web + api + db | ผู้สอนสาธิต | หลังสาธิต |
+| วันที่ 5 | `d5-split` · `d5-event` | แยกบริการ · Event-Driven | + activity · + broker | ผู้สอนสาธิต | หลังสาธิต |
+| วันที่ 6 | `d6` | ชุดวัดก่อน–หลังปรับหนึ่งจุด | – | ผู้สอนสาธิต | หลังสาธิต |
 
-branch ของแต่ละครั้งต่อจากครั้งก่อนเสมอ เทียบได้ว่าเปลี่ยนอะไรที่หน้า compare เช่น
-https://github.com/se-rmutl/engse207-taskboard/compare/t02...t03
+วันที่ 1–3 ทีมรับโค้ดเข้า repo ทีม · วันที่ 4–6 ทุกคนทายผลก่อน แล้วดูผู้สอนสาธิต ไม่ต้องรับเข้า repo ทีม (clone ไปลองเองได้)
+เทียบว่าวันไหนเปลี่ยนอะไร: https://github.com/se-rmutl/engse207-taskboard-bootcamp/compare/d1...d2
+
+## รับโค้ดเข้า repo ทีม
+
+repo ทีม (private) สร้างจาก [engse207-hana-2569-team-template](https://github.com/se-rmutl/engse207-hana-2569-team-template) · พิมพ์ที่โฟลเดอร์ราก repo ทีม (Windows ใช้ Ubuntu/WSL 2 · macOS ใช้ Terminal)
+
+**วันที่ 1** · Task Board v1 ไว้ที่ราก repo ทีม (P01)
+
+```bash
+curl -fsSL https://github.com/se-rmutl/engse207-taskboard-bootcamp/archive/refs/tags/v1-monolith.tar.gz \
+  | tar -xz --strip-components=1 --exclude='*/README.md' --exclude='*/.gitignore'
+```
+
+**วันที่ 2 และ 3** · คำสั่ง `take.sh` สร้างโฟลเดอร์ของรุ่นใหม่ แล้ว commit ให้ (ยังไม่ push)
+
+```bash
+B=https://raw.githubusercontent.com/se-rmutl/engse207-taskboard-bootcamp/main/tools/take.sh
+curl -fsSL $B | bash -s d2                  # วันที่ 2: ย้าย v1 ที่รากเข้า v1-monolith/ แล้วสร้าง v2-layered/
+curl -fsSL $B | bash -s d3                  # วันที่ 3: สร้าง v3-ntier/
+curl -fsSL $B | bash -s -- --reset d2       # กู้คืน: เขียนทับ v2-layered/ ด้วย starter (ถามยืนยันก่อน)
+```
+
+- ต้อง commit งานที่ค้างก่อน คำสั่งจะหยุดถ้ามีไฟล์ที่แก้แล้วยังไม่ commit
+- ไม่แตะ `README.md` `.gitignore` `docs/` `individual/` `templates/` และโฟลเดอร์รุ่นอื่น
+- ห้ามคัดลอกทั้ง repo นี้ไปทับ repo ทีม
 
 ## ทดลองเองบนเครื่อง (ไม่ต้องส่ง)
 
-repo นี้เป็น public ไม่ต้อง sign in ใช้บน iMac ห้องแล็บได้ทันที ต้องเปิด Docker Desktop ก่อน
+repo นี้เป็น public ไม่ต้อง sign in · เปิด Docker Desktop ก่อน
 
 ```bash
-git clone https://github.com/se-rmutl/engse207-taskboard.git
-cd engse207-taskboard
-git switch t03                   # เลือกครั้งที่ต้องการ
+git clone https://github.com/se-rmutl/engse207-taskboard-bootcamp.git
+cd engse207-taskboard-bootcamp
+git switch d2                    # เลือกวันที่ต้องการ
 docker compose up -d --build     # วิธีรันและแผนที่โค้ดอยู่ใน RUN.md ของ branch นั้น
 ```
 
-แก้ ทดลอง หรือทำพังได้ตามสบาย ไม่ต้อง commit หรือ push
-เปลี่ยนไปครั้งอื่น: `docker compose down` → `git restore .` (ทิ้งสิ่งที่แก้) → `git switch t04`
+แก้หรือทำพังได้ตามสบาย ไม่ต้อง commit · เปลี่ยนวัน: `docker compose down` → `git restore .` → `git switch d3`
 ถ้ารัน repo ทีมรุ่นเดียวกันอยู่ด้วย port จะชนกัน ให้ `docker compose down` อีกฝั่งก่อน
-
-## โค้ดของทีม
-
-งานกลุ่มและงานเดี่ยวอยู่ใน repo ทีม (private) ที่สร้างจาก [engse207-team-template](https://github.com/se-rmutl/engse207-team-template)
-นำโค้ดจาก repo นี้เข้า repo ทีมตามคำสั่งในใบงานของครั้งนั้น ห้ามคัดลอกทั้ง repo เพราะจะทับ README และไฟล์ของทีม
-
-- T02 (P02 · ทำแล้ว): คัดลอก Task Board v1 เข้าราก repo ทีม
-
-  ```bash
-  curl -fsSL https://github.com/se-rmutl/engse207-taskboard/archive/refs/tags/v1-monolith.tar.gz \
-    | tar -xz --strip-components=1 --exclude='*/README.md' --exclude='*/.gitignore'
-  ```
-
-- กู้คืนเมื่อโค้ดพังใน T03: ดึงจุดเริ่มของครั้งที่ 3 มาทับเฉพาะ `app/` และ `db/` แล้วจดในบันทึกแล็บว่ากู้คืน
-
-  ```bash
-  mkdir -p /tmp/tb && curl -fsSL https://github.com/se-rmutl/engse207-taskboard/archive/refs/tags/v1-monolith-t03.tar.gz \
-    | tar -xz -C /tmp/tb --strip-components=1
-  cp -R /tmp/tb/app /tmp/tb/db . && rm -rf /tmp/tb
-  docker compose up -d --build
-  ```
-
-- ตั้งแต่ T04: ใช้คำสั่งในใบงาน T04
 
 ## tag
 
-tag คือภาพนิ่งของ branch ณ วันแจก ใช้อ้างอิงในใบงานและระบบตรวจงาน ไม่ย้ายหลังเผยแพร่
-branch เดินหน้าต่อได้ (เช่น ปรับ README หรือแก้บั๊ก) แต่โค้ดใน tag คงเดิม
-
 | tag | ตรงกับ |
 |---|---|
-| `v1-monolith` | `t02` วันแจก |
-| `v1-monolith-t03` | `t03` วันแจก |
+| `v1-monolith` | `d1` (โค้ดเดียวกับ Task Board v1 ของ SEC 1–2) |
 
-ประวัติการเปลี่ยนแต่ละครั้งอยู่ใน [CHANGES.md](CHANGES.md)
+ประวัติการเปลี่ยนอยู่ใน [CHANGES.md](CHANGES.md) · ต้นแบบของ repo นี้คือ [engse207-taskboard](https://github.com/se-rmutl/engse207-taskboard) ของ SEC 1–2 แยกกันดูแล
 
 ## สำหรับผู้สอน
 
-- ทดสอบ branch ใหม่ทุกครั้ง: clean clone → `docker compose up -d --build` → seed → กรณีปกติ/ผิดพลาด → restart แล้วข้อมูลยังอยู่
-- ก่อนคาบที่ใช้ iMac ห้องแล็บ ดึง image ไว้ล่วงหน้า: `docker pull node:24-alpine` และ `docker pull postgres:16-alpine`
-- push branch ของครั้งถัดไปเช้าวันเรียน · แก้บั๊กหลังแจกที่ branch ที่พบ แล้ว merge ต่อไปยัง branch ถัดไป
+- ทดสอบ branch ใหม่ทุกครั้ง: clean clone → `docker compose up -d --build` → กรณีปกติ/ผิดพลาด → restart แล้วข้อมูลยังอยู่
+- ก่อนวันเรียน ดึง image ไว้ล่วงหน้า: `docker pull node:24-alpine` และ `docker pull postgres:16-alpine`
+- branch สาธิตและคำตอบ (`demo/*` `ans/*`) ไม่ push ขึ้น repo นี้ · push branch ของวันถัดไปก่อนเริ่มวันนั้น
 - ห้าม commit ค่าลับจริง ค่าใน `.env.example` เป็นค่าสำหรับเครื่องพัฒนาเท่านั้น
+
+---
+
+ENGSE207 สถาปัตยกรรมซอฟต์แวร์ · SEC 3 · ภาค 2/2569 · มทร.ล้านนา
