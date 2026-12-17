@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Task Board · v1 Monolith</title>
+  <title>ระบบเบิกอะไหล่ · v1 Monolith</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div>
-      <h1>Task Board</h1>
-      <p class="sub">โครงงาน: เว็บสั่งกาแฟล่วงหน้า · ลูกค้า: ร้านกาแฟดอยคำ</p>
+      <h1>ระบบเบิกอะไหล่</h1>
+      <p class="sub">ฝ่ายซ่อมบำรุง · โรงงานประกอบแผงวงจร (ระบบจำลองสำหรับฝึก)</p>
     </div>
     <span class="ver">v1 Monolith</span>
   </header>
@@ -19,25 +19,40 @@
   <main>
     <section class="summary" id="summary" aria-live="polite">กำลังโหลดสรุป…</section>
 
-    <form id="task-form" class="task-form" autocomplete="off">
-      <label for="title">งานใหม่</label>
-      <input id="title" name="title" placeholder="เช่น ทำหน้าชำระเงิน">
-      <label for="assignee">ผู้รับผิดชอบ</label>
-      <select id="assignee" name="assignee">
-        <option value="">ยังไม่ระบุ</option>
-      </select>
-      <button type="submit">สร้างงาน</button>
+    <form id="req-form" class="req-form" autocomplete="off">
+      <label class="wide">อะไหล่<select id="part" name="part"></select></label>
+      <label>จำนวน<input id="qty" name="qty" type="number" inputmode="numeric" value="1"></label>
+      <label>ไลน์ / เครื่อง
+        <select id="line" name="line">
+          <option>ไลน์ A · เครื่อง SMT</option>
+          <option>ไลน์ B · เครื่อง SMT</option>
+          <option>ไลน์ C · เตาอบรีโฟลว์</option>
+          <option>ไลน์ D · เครื่องตรวจ AOI</option>
+        </select>
+      </label>
+      <label class="wide">ผู้เบิก<select id="requester" name="requester"></select></label>
+      <button type="submit">สร้างใบเบิก</button>
       <p id="form-error" class="error" role="alert"></p>
     </form>
 
     <p id="board-error" class="error banner" role="alert"></p>
 
     <section class="board">
-      <div class="col" data-status="todo"><h2>ต้องทำ</h2><ul id="list-todo"></ul></div>
-      <div class="col" data-status="doing"><h2>กำลังทำ</h2><ul id="list-doing"></ul></div>
-      <div class="col" data-status="done"><h2>เสร็จแล้ว</h2><ul id="list-done"></ul></div>
+      <div class="col" data-status="pending"><h2>รออนุมัติ <small id="n-pending"></small></h2><ul id="list-pending"></ul></div>
+      <div class="col" data-status="approved"><h2>อนุมัติแล้ว รอจ่าย <small id="n-approved"></small></h2><ul id="list-approved"></ul></div>
+      <div class="col" data-status="issued"><h2>จ่ายแล้ว <small id="n-issued"></small></h2><ul id="list-issued"></ul></div>
     </section>
 
+    <section class="stock">
+      <h2>คลังอะไหล่</h2>
+      <p class="hint">ตัดยอดตอนกด "จ่ายของ" · แถวสีแดงคือต่ำกว่าจุดสั่งซื้อ</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>รหัส</th><th>อะไหล่</th><th class="n">คงเหลือ</th><th class="n">จุดสั่งซื้อ</th></tr></thead>
+          <tbody id="stock-rows"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script src="app.js"></script>

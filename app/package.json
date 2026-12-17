@@ -1,7 +1,7 @@
 {
-  "name": "engse207-taskboard",
+  "name": "engse207-parts-requisition",
   "version": "1.0.0",
-  "description": "ENGSE207 Task Board · v1 Monolith (Express + PostgreSQL)",
+  "description": "ENGSE207 ระบบเบิกอะไหล่ · v1 Monolith (Express + PostgreSQL)",
   "private": true,
   "main": "server.js",
   "scripts": {

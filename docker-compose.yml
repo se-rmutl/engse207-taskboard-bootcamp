@@ -1,4 +1,4 @@
-# Task Board · v1 Monolith
+# ระบบเบิกอะไหล่ · v1 Monolith
 # 2 container: app (Node.js + Express ทำทุกอย่าง) และ db (PostgreSQL)
 # คำสั่งหลัก: docker compose up -d · ps · logs -f app · down
 # ชื่อโปรเจกต์ของ Compose มาจากชื่อโฟลเดอร์ repo ทีม แต่ละทีมจึงได้ container และ volume ของตัวเอง
@@ -11,9 +11,9 @@ services:
     environment:
       DB_HOST: db                          # ชื่อ service ด้านล่าง ใช้เป็นชื่อเครื่องในเครือข่ายของ Compose
       DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER:-taskboard}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-taskboard_dev}
-      DB_NAME: ${POSTGRES_DB:-taskboard}
+      DB_USER: ${POSTGRES_USER:-partsreq}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-partsreq_dev}
+      DB_NAME: ${POSTGRES_DB:-partsreq}
       REPORT_COST_MS: ${REPORT_COST_MS:-0}
     volumes:
       - ./app:/app                         # แก้โค้ดในเครื่องเรา แอปใน container เห็นทันที
@@ -28,9 +28,9 @@ services:
     ports:
       - "${DB_HOST_PORT:-5433}:5432"       # 5433 ฝั่งเครื่องเรา ไม่ชนกับ PostgreSQL ที่อาจติดตั้งไว้แล้ว
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-taskboard}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taskboard_dev}
-      POSTGRES_DB: ${POSTGRES_DB:-taskboard}
+      POSTGRES_USER: ${POSTGRES_USER:-partsreq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-partsreq_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-partsreq}
     volumes:
       - pgdata:/var/lib/postgresql/data    # ข้อมูลอยู่ใน volume ไม่หายเมื่อ down (หายเมื่อ down -v)
       - ./db/init:/docker-entrypoint-initdb.d:ro
