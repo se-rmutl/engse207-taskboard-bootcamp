@@ -1,59 +1,68 @@
-# ระบบเบิกอะไหล่ · `d1` · วันที่ 1 · v1 Monolith
+# ระบบเบิกอะไหล่ · `d2` · วันที่ 2 · v2 Layered (Modular Monolith)
 
-> branch นี้คือ **starter ของวันที่ 1** โค้ดตรงกับ tag `v1-monolith` · ระบบตั้งต้นจาก Task Board v1 ของ SEC 1–2 (โครงไฟล์เดียวกัน เปลี่ยนเรื่องเป็นงานเบิกอะไหล่)
+> branch นี้คือ **starter ของวันที่ 2** · ผู้สอนสาธิตย้ายหนึ่ง flow ในห้องแล้ว push ต่อจาก starter นี้
 > ดูทุก branch และวิธีใช้ repo นี้ที่หน้าแผนที่: [branch `main`](https://github.com/se-rmutl/engse207-taskboard-bootcamp)
 
 | | |
 |---|---|
-| วันเรียน | วันที่ 1 มองระบบเป็นสถาปัตยกรรม |
-| ระบบ | ระบบเบิกอะไหล่ของฝ่ายซ่อมบำรุง (ระบบจำลอง ข้อมูลสมมติ) · ช่างสร้างใบเบิก → หัวหน้ากะอนุมัติ → สโตร์จ่ายของและตัดยอดคลัง |
-| สถาปัตยกรรม | **Monolith** · Express ตัวเดียวเสิร์ฟหน้าเว็บ รับ API ตรวจกฎการเบิก และเขียน SQL อยู่ในไฟล์เดียว |
-| container | `app` (Node.js + Express) · `db` (PostgreSQL 16) |
-| port | หน้าเว็บและ API http://localhost:3000 · ฐานข้อมูล 5433 |
-| ใน repo ทีม | ที่ราก repo (วันที่ 2 คำสั่ง `take.sh d2` ย้ายเข้า `v1-monolith/` ให้) |
-| วันถัดไป | [`d2`](https://github.com/se-rmutl/engse207-taskboard-bootcamp/tree/d2) Layered |
+| วันเรียน | วันที่ 2 คุณภาพของระบบ และการแบ่งชั้น |
+| สถาปัตยกรรม | **Layered + Modular Monolith** แยกชั้นในโค้ด แต่ยังเป็น process เดียว ติดตั้งเป็นหน่วยเดียว |
+| container | `app` (Node.js + Express · ชั้น routes / services / repositories ใน `app/src/`) · `db` (PostgreSQL 16) |
+| port | หน้าเว็บและ API http://localhost:3002 · ฐานข้อมูล 5442 (ไม่ชนกับ v1 ที่ 3000/5433 เปิดพร้อมกันได้) |
+| ใน repo ทีม | โฟลเดอร์ `v2-layered/` (โค้ด v1 ย้ายไป `v1-monolith/` ในวันนี้) |
+| ต่อจาก | [`d1`](https://github.com/se-rmutl/engse207-taskboard-bootcamp/tree/d1) |
+| วันถัดไป | `d3` Client–Server / N-Tier (เปิดเช้าวันที่ 3) |
+
+## เปลี่ยนจาก d1
+
+พฤติกรรมของระบบเหมือนเดิม (ตรวจด้วย `tools/check/run.sh`) ที่เปลี่ยนคือ **โค้ดอยู่ที่ไหน** · กฎ "เบิกได้ครั้งละ 1–50 ชิ้น" ที่ทายไว้ในวันที่ 1 อยู่ใน starter นี้แล้ว
+
+| ไฟล์ | เปลี่ยนอะไร |
+|---|---|
+| `app/server.js` | เหลือแค่ประกอบระบบ: ตั้งค่า Express · เสิร์ฟหน้าเว็บ · log · `/api/health` · ผูก routes · ตัวจัดการ error สุดท้าย |
+| `app/src/routes/` | ใหม่ · ชั้นรับคำขอ อ่าน req เรียก service แล้วตอบ status code |
+| `app/src/services/` | ใหม่ · ชั้นกฎของงาน · **กฎจำนวนเบิกอยู่ที่เดียว** (`checkQty`) · กฎคลังอยู่ใน `part.service` (`takeStock`) |
+| `app/src/repositories/` | ใหม่ · ชั้นข้อมูล · SQL ทั้งหมด |
+| `app/src/db.js` | ใหม่ · Pool ที่ใช้ร่วมกัน และ `withTransaction` สำหรับงานที่ต้องสำเร็จพร้อมกันหลายคำสั่ง |
+| `app/src/errors.js` | ใหม่ · `ValidationError` (→ 400) และ `NotFoundError` (→ 404) |
+| `app/src/legacy.routes.js` | route ที่ **ยังไม่ย้าย** คัดลอกจาก v1: แก้จำนวน · เปลี่ยนสถานะ · ลบใบเบิก · สรุป |
+| `tools/check/run.sh` | ใหม่ · ตรวจพฤติกรรม API 25 กรณีด้วย curl ได้ PASS/FAIL |
+| `.taskboard` | บอกคำสั่ง `take.sh` ว่าโค้ดของ branch นี้ไปอยู่โฟลเดอร์ `v2-layered/` |
+
+แบ่งเป็น 3 โมดูลตามชื่อไฟล์: `requisition` (ใบเบิก) · `part` (คลังอะไหล่) · `staff` (พนักงาน)
+flow ที่ย้ายแล้ว: ดูใบเบิก · สร้างใบเบิก · ดูคลัง · รายชื่อพนักงาน · ดูทีละชั้นที่ https://github.com/se-rmutl/engse207-taskboard-bootcamp/compare/d1...d2
 
 ## ในวันนี้
 
-- **ผู้สอนสาธิต:** ตามคำขอ "สร้างใบเบิก" จากหน้าจอถึงฐานข้อมูล ด้วย Network panel คู่กับ `docker compose logs -f app`
-- **ทีมทำ:** นำโค้ดเข้า repo ทีม (P01) แล้วรัน · ทายก่อนแล้วดูผลจริง (สร้างสำเร็จ · จำนวนเป็น 0 · ฐานข้อมูลหยุด) · ทายว่าถ้าหัวหน้าฝ่ายขอเปลี่ยนกฎ "เบิกได้ครั้งละ 1–50 ชิ้น" ต้องแก้ที่ไหนบ้าง
-- บันทึกแล็บ: `docs/labs/d1.md` ใน repo ทีม · สื่อของวันอยู่ที่หน้าวิชา SEC 3
+- **ช่วงเช้า:** ทดลองคุณภาพกับ v1 ของทีม (หยุดฐานข้อมูล · รายงานหนัก · `down -v`) แล้วจดตัวเลข
+- **ผู้สอนสาธิต:** เดิน flow "สร้างใบเบิก" ทีละชั้น route → service → repository แล้วย้าย "แก้จำนวน" ออกจาก `legacy.routes.js` สด
+- **ทีมทำ:** รับ v2 เข้า repo ทีม · ย้าย "ลบใบเบิก" แล้วจึงย้าย "เปลี่ยนสถานะ" (ใช้ `db.withTransaction` และ `part.service.takeStock` ที่มีให้แล้ว) · `tools/check/run.sh` ต้องผ่านเท่าเดิมทั้งก่อนและหลังย้าย · หัวหน้าฝ่ายเปลี่ยนกฎเป็นครั้งละ 1–20 ชิ้น นับว่าแก้กี่จุด เทียบกับ v1
+- บันทึกแล็บ: `docs/labs/d2.md` ใน repo ทีม · สื่อของวันอยู่ที่หน้าวิชา SEC 3
 
-## ในโฟลเดอร์มีอะไร
+## รับโค้ดเข้า repo ทีม และกู้คืน
 
-```
-docker-compose.yml   2 container: app และ db
-.env.example         ค่าตั้งต้น คัดลอกเป็น .env ถ้าต้องการแก้
-app/server.js        แอปทั้งหมดอยู่ในไฟล์นี้: หน้าเว็บ + API + กฎการเบิก + SQL
-app/public/          index.html · app.js (event → fetch → render) · style.css
-db/init/             01-schema.sql (staff parts requisitions) · 02-seed.sql (พนักงาน 5 คน อะไหล่ 6 รายการ ใบเบิก 5 ใบ)
-RUN.md               วิธีรัน คำสั่งที่ใช้บ่อย และแผนที่โค้ด
-```
-
-## นำเข้า repo ทีม (P01 · ทำครั้งเดียวในวันที่ 1)
-
-ที่โฟลเดอร์ราก repo ทีม (Windows ใช้ Ubuntu/WSL 2 · macOS ใช้ Terminal)
+ที่โฟลเดอร์ราก repo ทีม · commit งานที่ค้างก่อน
 
 ```bash
-curl -fsSL https://github.com/se-rmutl/engse207-taskboard-bootcamp/archive/refs/tags/v1-monolith.tar.gz \
-  | tar -xz --strip-components=1 --exclude='*/README.md' --exclude='*/.gitignore'
-git status        # ต้องเห็น app/ db/ docker-compose.yml .env.example RUN.md เป็นไฟล์ใหม่
-docker compose up -d --build
+B=https://raw.githubusercontent.com/se-rmutl/engse207-taskboard-bootcamp/main/tools/take.sh
+curl -fsSL $B | bash -s d2                  # ครั้งแรก: ย้าย v1 ที่รากเข้า v1-monolith/ แล้วสร้าง v2-layered/
+curl -fsSL $B | bash -s -- --reset d2       # กู้คืน: เขียนทับ v2-layered/ ด้วย starter นี้ (ถามยืนยันก่อน)
+git push
 ```
 
-เปิด http://localhost:3000 ต้องเห็นบอร์ดใบเบิก 3 คอลัมน์และตารางคลังอะไหล่ แล้ว **commit ก่อนแก้โค้ดใด ๆ** (ระบบตรวจว่าไฟล์ตรงกับต้นฉบับ v1)
-คำสั่งนี้ไม่แตะ `README.md` `.gitignore` `docs/` `individual/` และ `templates/` ของทีม
-
-ถ้าโค้ดพังระหว่างวัน คืนสภาพด้วย `git restore .` (ทิ้งสิ่งที่แก้ที่ยังไม่ commit)
+กู้คืนแล้วให้จดในบันทึกแล็บว่ากู้คืนจาก `d2`
 
 ## ทดลองบนเครื่อง (ไม่ต้องส่ง)
 
 ```bash
-git clone https://github.com/se-rmutl/engse207-taskboard-bootcamp.git
+git clone https://github.com/se-rmutl/engse207-taskboard-bootcamp.git      # ถ้ายังไม่มี
 cd engse207-taskboard-bootcamp
-git switch d1
-docker compose up -d --build
+git switch d2
+docker compose up -d --build     # เปิด http://localhost:3002
+bash tools/check/run.sh          # ต้องได้ PASS 25/25
 ```
+
+ทำพังได้ตามสบาย คืนสภาพด้วย `git restore .` · ปิดด้วย `docker compose down` · แผนที่โค้ดและวิธีย้ายอยู่ใน [RUN.md](RUN.md)
 
 ---
 

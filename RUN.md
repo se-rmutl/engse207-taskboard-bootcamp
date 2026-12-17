@@ -1,107 +1,156 @@
-# ระบบเบิกอะไหล่ · วิธีรันและแผนที่โค้ด (รุ่น v1 Monolith)
+# ระบบเบิกอะไหล่ · วิธีรันและแผนที่โค้ด (รุ่น v2 Layered)
 
-ไฟล์นี้มากับโค้ดที่คัดลอกเข้า repo ทีม ใช้ตั้งแต่วันที่ 1 ของ ENGSE207 SEC 3 · ข้อมูลในระบบเป็นข้อมูลสมมติทั้งหมด
+ไฟล์นี้มากับโค้ดระบบเบิกอะไหล่รุ่น v2 ใช้ตั้งแต่วันที่ 2 ของ ENGSE207 SEC 3 · ใน repo ทีมอยู่ที่ `v2-layered/RUN.md` · ข้อมูลในระบบเป็นข้อมูลสมมติทั้งหมด
 
 ## 1. ในโฟลเดอร์มีอะไร
 
 ```
-docker-compose.yml   สั่งรัน 2 container: app และ db
-.env.example         ค่าตั้งต้น คัดลอกเป็น .env ถ้าต้องการแก้ (ไฟล์ .env ไม่ขึ้น Git)
+docker-compose.yml        สั่งรัน 2 container: app และ db (เหมือน v1 แต่ port 3002/5442)
+.env.example              ค่าตั้งต้น คัดลอกเป็น .env ถ้าต้องการแก้ (ไฟล์ .env ไม่ขึ้น Git)
 app/
-  server.js          แอปทั้งหมดอยู่ในไฟล์นี้: เสิร์ฟหน้าเว็บ + API + กฎการเบิก + SQL
-  public/
-    index.html       หน้าเว็บ
-    app.js           โค้ดฝั่งเบราว์เซอร์: event → fetch → render
-    style.css
-  Dockerfile         วิธีสร้าง image ของ app
-  package.json       dependency: express, pg, nodemon
-db/
-  init/01-schema.sql ตาราง staff (พนักงาน) parts (อะไหล่) requisitions (ใบเบิก)
-  init/02-seed.sql   ข้อมูลสมมติ พนักงาน 5 คน อะไหล่ 6 รายการ ใบเบิก 5 ใบ
+  server.js               ประกอบระบบอย่างเดียว: Express · หน้าเว็บ · log · health · ผูก routes
+  src/
+    db.js                 Pool เชื่อม PostgreSQL · withTransaction (ใช้ได้เฉพาะชั้น repositories และ services)
+    errors.js             ValidationError (→ 400) · NotFoundError (→ 404)
+    routes/               ชั้นรับคำขอ      requisitions.routes.js  parts.routes.js  staff.routes.js
+    services/             ชั้นกฎของงาน     requisition.service.js  part.service.js  staff.service.js
+    repositories/         ชั้นข้อมูล (SQL)  requisition.repository.js part.repository.js staff.repository.js
+    legacy.routes.js      route ที่ยังไม่ย้าย คัดลอกจาก v1 (แก้จำนวน · เปลี่ยนสถานะ · ลบ · สรุป)
+  public/                 หน้าเว็บ เหมือน v1 (ต่างแค่ป้ายรุ่น)
+  Dockerfile · package.json
+db/init/                  ตาราง staff parts requisitions + ข้อมูลสมมติ (เหมือน v1)
+tools/check/run.sh        ตรวจพฤติกรรม API 25 กรณี
 ```
 
 ## 2. รันครั้งแรก
 
-ต้องเปิด Docker Desktop ก่อน (Windows ใช้เทอร์มินัล Ubuntu/WSL 2 · macOS ใช้ Terminal) แล้วอยู่ที่โฟลเดอร์ repo ทีม
+เปิด Docker Desktop ก่อน (Windows ใช้เทอร์มินัล Ubuntu/WSL 2 · macOS ใช้ Terminal) แล้วอยู่ที่โฟลเดอร์นี้ (ใน repo ทีมคือ `v2-layered/`)
 
 ```bash
-docker compose up -d --build     # ครั้งแรกจะดาวน์โหลดและสร้าง image ใช้เวลา 2–5 นาที
-docker compose ps                # ต้องเห็น app และ db สถานะ running (db มี healthy)
+docker compose up -d --build     # ครั้งแรก 1–3 นาที
+docker compose ps                # app: Up · db: Up (healthy)
+bash tools/check/run.sh          # ต้องได้ PASS 25/25
 ```
 
-เปิดเบราว์เซอร์ที่ http://localhost:3000 ต้องเห็นบอร์ด 3 คอลัมน์ (รออนุมัติ · อนุมัติแล้ว รอจ่าย · จ่ายแล้ว) และตารางคลังอะไหล่
-
-ตรวจสุขภาพระบบ: http://localhost:3000/api/health ต้องได้ `{"app":"ok","db":"ok",...}`
+เปิด http://localhost:3002 ต้องเห็นบอร์ดใบเบิกเหมือน v1 ป้ายมุมขวาบนเขียนว่า v2 Layered
+ถ้า v1 (`v1-monolith/`) เปิดอยู่ด้วย ใช้ได้พร้อมกัน v1 อยู่ที่ http://localhost:3000
 
 ## 3. คำสั่งที่ใช้บ่อย
 
 | คำสั่ง | ใช้เมื่อ |
 |---|---|
-| `docker compose up -d` | เปิดระบบ (ทำงานเบื้องหลัง) |
-| `docker compose ps` | ดูว่า container ไหนทำงาน และเปิดพอร์ตอะไร |
-| `docker compose logs -f app` | ดู log ของแอปแบบสด กด Ctrl+C เพื่อออก (แอปยังทำงานต่อ) |
-| `docker compose stop db` · `docker compose start db` | หยุดและเปิดฐานข้อมูล (ใช้ทดลองว่าระบบทำอย่างไรเมื่อฐานข้อมูลหยุด) |
+| `docker compose up -d` | เปิดระบบ |
+| `docker compose logs -f app` | ดู log ของแอปแบบสด (Ctrl+C เพื่อออก) |
 | `docker compose down` | ปิดระบบ ข้อมูลยังอยู่ใน volume |
-| `docker compose down -v` | ปิดระบบและ **ล้างข้อมูลทั้งหมด** กลับเป็นข้อมูลตั้งต้นเมื่อ up ครั้งถัดไป |
+| `docker compose down -v` | ปิดและ **ล้างข้อมูลทั้งหมด** กลับเป็นข้อมูลตั้งต้นเมื่อ up ครั้งถัดไป |
 | `docker compose up -d --build` | สร้าง image ใหม่ เมื่อแก้ `package.json` หรือ `Dockerfile` |
-| `docker compose exec db psql -U partsreq -d partsreq` | เข้าไปดูข้อมูลในฐานข้อมูล พิมพ์ `\q` เพื่อออก |
+| `docker compose exec db psql -U partsreq -d partsreq` | เข้าไปดูข้อมูล พิมพ์ `\q` เพื่อออก |
+| `bash tools/check/run.sh` | ตรวจว่าพฤติกรรมยังเหมือนเดิม |
 
-ตัวอย่างคำสั่ง SQL ใน psql:
-
-```sql
-SELECT id, part_id, qty, status, approver_id FROM requisitions ORDER BY id;
-SELECT code, name, stock, reorder_point FROM parts;
-```
+แก้ไฟล์ใน `app/server.js` หรือ `app/src/` แล้วแอปรีสตาร์ตเอง ดูใน log ว่ามี error หรือไม่
 
 ## 4. แผนที่โค้ด: คำขอ "สร้างใบเบิก" วิ่งผ่านตรงไหน
 
 ```
-เบราว์เซอร์                                       เซิร์ฟเวอร์ (process เดียว)              PostgreSQL
-public/app.js                                    server.js
- ส่วน D  submit ฟอร์ม (event)
- ส่วน B  api.createRequisition() → fetch ── POST /api/requisitions ──►  ส่วน 5.2  ตรวจกฎจำนวน
-                                                                         INSERT INTO requisitions ──► ตาราง requisitions
- ส่วน C  reload() → renderBoard()   ◄── 201 + JSON ──────────           res.status(201).json()
-         หรือแสดง error ใต้ฟอร์ม   ◄── 400 {"error": ...}
+เบราว์เซอร์                  ชั้นรับคำขอ                         ชั้นกฎของงาน                       ชั้นข้อมูล                               PostgreSQL
+public/app.js               routes/requisitions.routes.js      services/requisition.service.js   repositories/requisition.repository.js
+api.createRequisition() ──► router.post("/requisitions")  ──► createRequisition(input)     ──► insert(requisition)             ──► INSERT INTO requisitions
+  POST /api/requisitions      requisitionService.create...       checkQty(): จำนวนเต็ม 1–50          SQL อย่างเดียว
+                              แปลง error เป็น status              ไลน์ อะไหล่ ผู้เบิก ครบไหม
+                                                                 → ValidationError
+แสดงใบเบิกใหม่       ◄──── 201 + JSON                  ◄──── ใบเบิกที่สร้าง               ◄──── result.rows[0]
+error ใต้ฟอร์ม       ◄──── 400 {"error": ...}          ◄──── throw ValidationError
+                     ◄──── 500 "เกิดข้อผิดพลาดในระบบ" (error อื่น เช่น db หยุด)
 ```
 
-ใน `server.js` แต่ละส่วนมีหัวข้อกำกับ เช่น `ส่วนที่ 5 · API ใบเบิก (requisitions)` ใช้ค้นหาได้เร็ว
+กติกาของชั้น
 
-## 5. API ทั้งหมดของ v1
+| ชั้น | รู้จัก | ห้าม |
+|---|---|---|
+| routes | `req` `res` status code · เรียก service | มีกฎของงาน · มี SQL · เรียก repository ตรง |
+| services | กฎของงาน · เรียก repository ของโมดูลตัวเอง · เรียก service ของโมดูลอื่น · `db.withTransaction` | รู้จัก `req` `res` · ตอบ status code · มี SQL |
+| repositories | SQL · `db` · `tx` ที่ service ส่งมา | มีกฎของงาน · เรียก service |
 
-| Method | URL | ทำอะไร | ผลที่ตอบ |
-|---|---|---|---|
-| GET | `/api/health` | ตรวจว่าแอปและฐานข้อมูลพร้อม | 200 หรือ 503 |
-| GET | `/api/staff` | รายชื่อพนักงาน (ช่าง หัวหน้ากะ สโตร์) | 200 |
-| GET | `/api/parts` | อะไหล่และยอดคงเหลือ | 200 |
-| GET | `/api/requisitions` | ใบเบิกทั้งหมด พร้อมชื่ออะไหล่ ผู้เบิก ผู้อนุมัติ | 200 |
-| POST | `/api/requisitions` | สร้างใบเบิก `{ "partId": 1, "qty": 2, "line": "ไลน์ A · เครื่อง SMT", "requesterId": 1 }` | 201 · 400 |
-| PATCH | `/api/requisitions/:id` | แก้จำนวน `{ "qty": 3 }` (เฉพาะใบที่รออนุมัติ) | 200 · 400 · 404 |
-| PATCH | `/api/requisitions/:id/status` | เปลี่ยนสถานะ `{ "status": "approved", "approverId": 3 }` · `{ "status": "issued" }` · `{ "status": "pending" }` | 200 · 400 · 404 · 500 |
-| DELETE | `/api/requisitions/:id` | ลบใบเบิก (ห้ามลบใบที่จ่ายแล้ว) | 204 · 400 · 404 |
-| GET | `/api/summary` | จำนวนใบเบิกแต่ละสถานะ และอะไหล่ที่ต่ำกว่าจุดสั่งซื้อ | 200 |
+โมดูลแยกด้วยชื่อไฟล์ (`requisition.*` `part.*` `staff.*`) · ถ้า requisition ต้องตัดยอดคลัง ให้เรียก `part.service` ไม่ใช่ `part.repository` และไม่เขียน SQL ของตาราง `parts` เอง
 
-กฎที่มีใน v1: จำนวนเบิกต้องเป็นจำนวนเต็มตั้งแต่ 1 (ตรวจทั้งตอนสร้างและตอนแก้จำนวน) · อนุมัติต้องเลือกผู้อนุมัติ · จ่ายของต้องมีคงเหลือพอ แล้วตัดยอดคลังพร้อมเปลี่ยนสถานะ · ใบที่จ่ายแล้วลบหรือเปลี่ยนสถานะไม่ได้
+## 5. งานที่ต้องสำเร็จพร้อมกัน: จ่ายของ
 
-## 6. ติดปัญหา
+การจ่ายของแก้ 2 ตาราง คือ ตัดยอด `parts` และเปลี่ยนสถานะ `requisitions` ถ้าสำเร็จแค่ครึ่งเดียว ข้อมูลคลังจะผิด
+v1 จึงเขียน `BEGIN` `COMMIT` `ROLLBACK` เองใน route (ดู `legacy.routes.js` ส่วน 5.4) · v2 รวมไว้ที่ `db.withTransaction`
+
+```js
+// ในชั้น services · ทุกคำสั่งที่ส่ง tx ไป อยู่ในรายการเดียวกัน
+return db.withTransaction(async (tx) => {
+  const current = await requisitionRepository.findByIdForUpdate(id, tx);
+  ...
+  await partService.takeStock(current.part_id, current.qty, tx);   // กฎ "คงเหลือต้องพอ" อยู่ในโมดูล part
+  return requisitionRepository.updateStatus(id, status, approverId, tx);
+});
+```
+
+งานจบปกติ ระบบ `COMMIT` ให้ · โยน error ใด ๆ ออกมา (รวม `ValidationError`) ระบบ `ROLLBACK` ให้ แล้ว route แปลงเป็น 400/404/500 ตามเดิม
+
+## 6. API ทั้งหมด และอยู่ที่ไหนตอนนี้
+
+| Method | URL | ทำอะไร | ผลที่ตอบ | อยู่ที่ |
+|---|---|---|---|---|
+| GET | `/api/health` | ตรวจว่าแอปและฐานข้อมูลพร้อม | 200 · 503 | `server.js` |
+| GET | `/api/staff` | รายชื่อพนักงาน | 200 | `staff.routes.js` |
+| GET | `/api/parts` | อะไหล่และยอดคงเหลือ | 200 | `parts.routes.js` |
+| GET | `/api/requisitions` | ใบเบิกทั้งหมด พร้อมชื่ออะไหล่ ผู้เบิก ผู้อนุมัติ | 200 | `requisitions.routes.js` |
+| POST | `/api/requisitions` | สร้างใบเบิก `{ "partId": 1, "qty": 2, "line": "ไลน์ A", "requesterId": 1 }` | 201 · 400 | `requisitions.routes.js` |
+| PATCH | `/api/requisitions/:id` | แก้จำนวน `{ "qty": 3 }` (เฉพาะใบที่รออนุมัติ) | 200 · 400 · 404 | `legacy.routes.js` (ผู้สอนย้ายในห้อง) |
+| PATCH | `/api/requisitions/:id/status` | เปลี่ยนสถานะ `{ "status": "approved", "approverId": 3 }` · `{ "status": "issued" }` · `{ "status": "pending" }` | 200 · 400 · 404 · 500 | `legacy.routes.js` (รอย้าย) |
+| DELETE | `/api/requisitions/:id` | ลบใบเบิก (ห้ามลบใบที่จ่ายแล้ว) | 204 · 400 · 404 | `legacy.routes.js` (รอย้าย) |
+| GET | `/api/summary` | จำนวนใบเบิกแต่ละสถานะ และอะไหล่ที่ต่ำกว่าจุดสั่งซื้อ | 200 | `legacy.routes.js` (รอย้าย ไม่บังคับ) |
+
+## 7. ย้าย route ออกจาก legacy.routes.js
+
+ทำทีละ route และรันตรวจทุกครั้ง · แนะนำให้ย้าย "ลบใบเบิก" ก่อน เพราะสั้นที่สุด แล้วจึงย้าย "เปลี่ยนสถานะ"
+
+1. รัน `bash tools/check/run.sh` ก่อนเริ่ม จดผล (ต้องได้ 25/25)
+2. SQL ของ route นั้น → ฟังก์ชันใหม่ใน `repositories/requisition.repository.js` คืนข้อมูล ไม่ตอบ HTTP
+3. กฎของงาน → ฟังก์ชันใหม่ใน `services/requisition.service.js` ผิดกฎโยน `ValidationError` ไม่พบโยน `NotFoundError`
+4. รับคำขอ → route ใหม่ใน `routes/requisitions.routes.js` แปลง error เป็น 400 / 404 / 500 แบบเดียวกับ `router.post("/requisitions")`
+5. ลบ route นั้นออกจาก `legacy.routes.js`
+6. รัน `bash tools/check/run.sh` อีกครั้ง ต้องได้ผลเท่าเดิม แล้วจึง commit
+
+ย้ายครบแล้วลบไฟล์ `legacy.routes.js` บรรทัด `app.use(legacyRoutes)` ใน `server.js` และฟังก์ชัน `connect` ใน `db.js`
+
+## 8. tools/check/run.sh
+
+ตรวจพฤติกรรมของ API ผ่าน HTTP 25 กรณี (อ่านข้อมูล 4 · สร้าง 6 · แก้จำนวน 3 · สถานะ 8 · ลบ 3 · สรุป 1) สร้างใบเบิกทดสอบเอง (ไลน์ `CHECK`) แล้วลบทิ้งตอนจบ
+ยกเว้นใบที่จ่ายของแล้ว 1 ใบ ซึ่งลบไม่ได้ตามกฎ จึงเหลือในคอลัมน์จ่ายแล้ว และคลังของอะไหล่ที่จ่ายลด 1 ทุกครั้งที่รัน (ล้างด้วย `docker compose down -v` แล้ว up)
+
+```bash
+bash tools/check/run.sh                                  # ระบบในโฟลเดอร์นี้ (port จาก .env หรือ .env.example)
+BASE=http://localhost:3000 bash tools/check/run.sh       # ระบบที่ port อื่น เช่น v1 (v1 ไม่มีขอบบน 50 กรณี 09 และ 12 จึงไม่ผ่าน)
+QTY_MAX=20 bash tools/check/run.sh                       # เมื่อหัวหน้าฝ่ายเปลี่ยนกฎเป็นครั้งละ 1–20
+```
+
+ได้ `FAIL` ให้ดูบรรทัดนั้นว่าได้ status อะไร แล้วไล่ต่อใน `docker compose logs -f app`
+
+## 9. ติดปัญหา
 
 | อาการ | สาเหตุที่พบบ่อย | วิธีแก้ |
 |---|---|---|
-| `Cannot connect to the Docker daemon` | ยังไม่เปิด Docker Desktop | เปิดแล้วรอจนขึ้น Engine running |
-| `port is already allocated` (3000 หรือ 5433) | มีโปรแกรมอื่นใช้พอร์ตนั้น | `cp .env.example .env` แล้วแก้ `APP_PORT=3001` หรือ `DB_HOST_PORT=5434` แล้ว up ใหม่ |
-| เปิดเว็บได้แต่ไม่มีใบเบิก และมีข้อความโหลดไม่ได้ | db ยังไม่พร้อม หรือหยุดอยู่ | `docker compose ps` แล้วดู `docker compose logs db` |
-| แก้ `server.js` แล้วไม่เห็นผล | แอปรีสตาร์ตไม่ทัน หรือโค้ดมี error | ดู `docker compose logs -f app` ถ้ามี SyntaxError ให้แก้แล้วบันทึกใหม่ |
-| อยากเริ่มข้อมูลใหม่ทั้งหมด | ทดลองจนข้อมูลเลอะ | `docker compose down -v` แล้ว `docker compose up -d` |
+| `port is already allocated` (3002 หรือ 5442) | มีโปรแกรมอื่นหรือรุ่นเดียวกันอีกชุดใช้พอร์ตนั้น | `docker compose down` อีกฝั่ง หรือ `cp .env.example .env` แล้วแก้ `APP_PORT` `DB_HOST_PORT` |
+| `Cannot find module './src/...'` ใน log | ชื่อไฟล์หรือ path ใน `require` ไม่ตรง | เทียบชื่อไฟล์กับข้อ 1 · path ใน `require` นับจากไฟล์ที่เขียน |
+| `requisitionService.xxx is not a function` | ลืมใส่ฟังก์ชันใน `module.exports` | เพิ่มชื่อฟังก์ชันใน `module.exports = { ... }` ท้ายไฟล์ |
+| `Cannot read properties of undefined (reading 'query')` | repository ใช้ `tx.query` แต่ service ไม่ได้ส่ง `tx` มา | ส่ง `tx` เป็นพารามิเตอร์สุดท้ายทุกครั้งที่เรียกภายใน `withTransaction` |
+| ได้ 404 แบบหน้า HTML แทน JSON | route ยังไม่ถูกผูก หรือ URL ใน router ซ้ำ `/api` | `requisitions.routes.js` ใช้ `"/requisitions..."` (ผูกที่ `/api` แล้ว) · `legacy.routes.js` ใช้ URL เต็ม |
+| ได้ 500 ทั้งที่ควรเป็น 400/404 | route ไม่ได้แปลง error หรือ service โยน `Error` ธรรมดา | ใช้ `ValidationError` / `NotFoundError` และเช็ก `instanceof` ใน route |
+| จ่ายของแล้วสถานะเปลี่ยน แต่คลังไม่ลด (หรือกลับกัน) | คำสั่งหนึ่งไม่ได้อยู่ใน transaction เดียวกัน | ทุกคำสั่งในงานนั้นต้องใช้ `tx` ตัวเดียวกัน ไม่ใช่ `db.query` |
+| แก้ไฟล์แล้วไม่เห็นผล | โค้ดมี error แอปจึงไม่ขึ้น | ดู `docker compose logs -f app` |
 
-## 7. กู้คืนเมื่อโค้ดพังจนกลับไม่ถูก
+## 10. กู้คืนเมื่อโค้ดพังจนกลับไม่ถูก
 
-ลอง `git restore app/server.js` ก่อน ถ้ายังไม่ได้ ดึงรุ่นตั้งต้นจาก repo กลางมาทับเฉพาะ `app/` และ `db/` แล้วจดในบันทึกแล็บว่ากู้คืน
+ลอง `git restore <ไฟล์>` ก่อน ถ้ายังไม่ได้ ที่โฟลเดอร์ราก repo ทีม
 
 ```bash
-mkdir -p /tmp/pr && curl -fsSL https://github.com/se-rmutl/engse207-taskboard-bootcamp/archive/refs/tags/v1-monolith.tar.gz \
-  | tar -xz -C /tmp/pr --strip-components=1
-cp -R /tmp/pr/app /tmp/pr/db . && rm -rf /tmp/pr
-docker compose up -d --build
+curl -fsSL https://raw.githubusercontent.com/se-rmutl/engse207-taskboard-bootcamp/main/tools/take.sh | bash -s -- --reset d2
 ```
+
+คำสั่งนี้เขียนทับเฉพาะ `v2-layered/` ด้วย starter ของวันที่ 2 (ถามยืนยันก่อน) แล้วจดในบันทึกแล็บว่ากู้คืน
 
 ห้าม commit ไฟล์ `.env` และโฟลเดอร์ `node_modules` (`.gitignore` ของ repo ทีมกันไว้แล้ว)

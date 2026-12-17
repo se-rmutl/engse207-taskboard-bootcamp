@@ -1,13 +1,15 @@
-# ระบบเบิกอะไหล่ · v1 Monolith
-# 2 container: app (Node.js + Express ทำทุกอย่าง) และ db (PostgreSQL)
+# ระบบเบิกอะไหล่ · v2 Layered (Modular Monolith)
+# 2 container เหมือน v1: app (Node.js + Express แยกชั้นภายใน) และ db (PostgreSQL)
+# การแยกชั้นเกิดในโค้ด (app/src/) ไม่ใช่ใน Docker → ยังเป็น process เดียว
 # คำสั่งหลัก: docker compose up -d · ps · logs -f app · down
-# ชื่อโปรเจกต์ของ Compose มาจากชื่อโฟลเดอร์ repo ทีม แต่ละทีมจึงได้ container และ volume ของตัวเอง
+# ชื่อโปรเจกต์ของ Compose มาจากชื่อโฟลเดอร์ (เช่น v2-layered) container และ volume จึงไม่ปนกับ v1
+# port ไม่ชนกับ v1 (3000/5433) เปิดสองรุ่นพร้อมกันเพื่อเทียบได้
 
 services:
   app:
     build: ./app
     ports:
-      - "${APP_PORT:-3000}:3000"          # เครื่องเรา:container
+      - "${APP_PORT:-3002}:3000"          # เครื่องเรา:container (v1 ใช้ 3000)
     environment:
       DB_HOST: db                          # ชื่อ service ด้านล่าง ใช้เป็นชื่อเครื่องในเครือข่ายของ Compose
       DB_PORT: 5432
@@ -26,7 +28,7 @@ services:
   db:
     image: postgres:16-alpine
     ports:
-      - "${DB_HOST_PORT:-5433}:5432"       # 5433 ฝั่งเครื่องเรา ไม่ชนกับ PostgreSQL ที่อาจติดตั้งไว้แล้ว
+      - "${DB_HOST_PORT:-5442}:5432"       # 5442 ฝั่งเครื่องเรา (v1 ใช้ 5433)
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-partsreq}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-partsreq_dev}

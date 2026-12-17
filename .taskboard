@@ -1,2 +1,2 @@
 # อ่านโดย tools/take.sh บน main · บอกว่าโค้ดของ branch นี้ไปอยู่โฟลเดอร์ไหนใน repo ทีม
-folder=v1-monolith
+folder=v2-layered
